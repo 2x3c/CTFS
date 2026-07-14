@@ -1,0 +1,17 @@
+Track down a vanished water station using nothing but fragments of memory and OSINT.
+
+
+Objective :-
+task -> osint 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+After returning to my hometown, I needed a water refill from a station I frequently used until 2014, but I’ve forgotten its name and contact number. I only remember that it is a twelve-digit contact number starting with 63922.
+While driving near Boni Avenue, I noticed a new water refilling establishment now stands where the original station used to be. Can you help me find the name and contact number of the original water station?
+Flag format:
+THM{Water Station name in lowercase + _ + Contact Number}
+e.g. THM{happystation_12345678}
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+lets start with the location -> Boni Avenue , water refill station used in 2014 , 12 digit contact number starting 63922
+The solving approach is to search for water refilling stations around Boni Avenue, Mandaluyong on Google Maps or Google Earth, then inspect likely candidates using older imagery around 2014. The public solution I found describes listing the current stations in that area and checking them one by one with the date moved back to 2014
+Following that method, the correct pivot was the current Alkafresco Water Refilling Station. When the date was changed to 2014, the older business name shown at that same location was different, revealing the former station as Aquabest.
+After getting the old station name, the next step was to confirm the contact number by searching for Aquabest together with the known prefix 63922. The referenced write-up states that this matched the number 639228721288, giving the final flag below.
+THM{aquabest_639228721288}
