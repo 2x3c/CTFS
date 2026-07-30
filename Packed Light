@@ -1,0 +1,58 @@
+about room :-
+Network Forensics
+PCAP Analysis
+Cryptography
+Easy
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+the room says to investigate 8080 port
+lets investigate the pcapng traffic file in wireshark 
+i used display filter as tcp.port == 8080
+we need to inspect http get requests
+
+tshark -r traffic.pcapng \
+  -Y "http.request" \
+  -T fields \
+  -e http.cookie
+
+hotel_sess_state=HA==
+hotel_sess_state=AA==
+hotel_sess_state=BQ==
+...
+
+decoded the output using cyberchef 
+-e http.cookie
+
+hotel_sess_state=HA==
+hotel_sess_state=AA==
+hotel_sess_state=BQ==
+hotel_sess_state=Mw==
+hotel_sess_state=Hg==
+hotel_sess_state=ew==
+hotel_sess_state=OG==
+hotel_sess_state=fA==
+hotel_sess_state=Fw==
+hotel_sess_state=eQ==
+hotel_sess_state=Ow==
+hotel_sess_state=Fw==
+hotel_sess_state=Pw==
+hotel_sess_state=fA==
+hotel_sess_state=PA==
+hotel_sess_state=Kw==
+hotel_sess_state=IA==
+hotel_sess_state=eQ==
+hotel_sess_state=Jg==
+hotel_sess_state=LW==
+hotel_sess_state=Fw==
+hotel_sess_state=A==
+hotel_sess_state=Pg==
+hotel_sess_state=LQ==
+hotel_sess_state=Gg==
+hotel_sess_state=Fw==
+hotel_sess_state=MQ==
+hotel_sess_state=eA==
+hotel_sess_state=PQ==
+hotel_sess_state=NQ==
+
+
+and got flag as\
+THM{V3r4_1s_w4tch1ng_0veR_y0u}
