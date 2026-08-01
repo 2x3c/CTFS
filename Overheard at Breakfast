@@ -1,0 +1,50 @@
+# OSINT - Social Media & Hashing
+
+## Initial Clue
+From the conversation, these two lines stood out:
+
+> "free tool that let me upload my profile and link other media accounts"
+> "Started with a G"
+The first thing that came to mind was **Gravatar**.
+
+The email found in the conversation was:
+lambobytelotushotel@gmail.com
+
+## Hashing the Email
+Gravatar uses an MD5 hash of the email address to identify avatars/profiles.
+
+I generated the MD5 hash using:
+echo -n "lambobytelotushotel@gmail.com" | md5sum
+
+
+Output:
+d4a5fc5d3128890778667e24617d7cc0  -
+
+
+So the hash is:
+d4a5fc5d3128890778667e24617d7cc0
+
+
+## Checking Gravatar
+Using the hash, I tried the Gravatar avatar endpoint:
+curl -L "https://www.gravatar.com/avatar/d4a5fc5d3128890778667e24617d7cc0" -o lambo.jpg
+
+
+Then opened the downloaded image:
+xdg-open ~/lambo.jpg
+
+
+After confirming that the Gravatar existed, I checked the profile metadata directly:
+curl -L "https://www.gravatar.com/d4a5fc5d3128890778667e24617d7cc0.json"
+
+
+
+More importantly, the `aboutMe` field contained this string:
+VEhNe1MzY3JlVF9QcjBmaWwzX0g0c19iMzNuX0lkZW50MWZpM2R9
+
+
+It looked like Base64, so I decoded it using CyberChef.
+
+## Flag
+Decoding the Base64 string revealed:
+THM{S3creT_Pr0fil3_H4s_b33n_Ident1fi3d}
