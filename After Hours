@@ -1,0 +1,358 @@
+# 🛎️ Hacker Holidays 2026 — After Hours
+**Category:** Digital Forensics / Windows Persistence / Reverse Engineering
+
+
+---
+
+## 📝 Challenge Overview
+
+The challenge describes suspicious activity occurring on a resort's back-office Windows machines outside normal working hours.
+
+The obvious persistence locations were clean:
+
+* Startup folders
+* Scheduled Tasks
+* Registry `Run` keys
+
+The clue was that the persistence mechanism was hidden somewhere that common persistence tools might not inspect.
+
+The objective was to:
+
+1. Parse the provided Windows system artifacts.
+2. Find hidden custom configuration data.
+3. Locate the malicious class.
+4. Extract its embedded payload.
+5. Decode and reverse-engineer the payload.
+6. Recover the flag.
+
+---
+
+# 🔐 Step 1 — Extract the Attachment
+
+The downloaded attachment was:
+
+```text
+attachments-1784136288483.zip
+```
+
+First, I moved to the Downloads directory:
+
+```bash
+cd ~/Downloads
+```
+
+Then extracted the archive:
+
+```bash
+unzip attachments-1784136288483.zip
+```
+
+This produced five files:
+
+```text
+INDEX.BTR
+MAPPING1.MAP
+MAPPING2.MAP
+MAPPING3.MAP
+OBJECTS.DATA
+```
+
+These filenames are characteristic of a **Windows WMI/CIM repository**.
+
+The most interesting file is:
+
+```text
+OBJECTS.DATA
+```
+
+because it contains WMI class and instance data.
+
+---
+
+# 🔎 Step 2 — Search `OBJECTS.DATA`
+
+I first checked the extracted files:
+
+```bash
+ls -lh INDEX.BTR MAPPING*.MAP OBJECTS.DATA
+```
+
+`OBJECTS.DATA` was approximately 24 MB.
+
+Since the challenge specifically mentioned hidden custom configuration data, I searched the file for long Base64-looking strings:
+
+```bash
+strings -n 40 OBJECTS.DATA | \
+grep -E '^[A-Za-z0-9+/]{40,}={0,2}$'
+```
+
+This revealed a very long Base64 string:
+
+```text
+7VZPbFRFGP/edillgUrBAJWAjy0l5d/r0hYDpIWW7g...
+...
+qgzpriwpl2RXwjP6PzOh/1AeHnjaQZ/Q06F8=
+```
+
+The same blob appeared multiple times, which suggested that it was stored as a WMI property rather than random binary data.
+
+---
+
+# 📦 Step 3 — Extract the Base64 Payload
+
+Instead of manually copying the huge string, I extracted it automatically:
+
+```bash
+strings -n 40 OBJECTS.DATA | \
+grep -E '^[A-Za-z0-9+/]{1000,}={0,2}$' | \
+head -n 1 > blob.txt
+```
+
+I verified the size:
+
+```bash
+wc -c blob.txt
+```
+
+Output:
+
+```text
+2213 blob.txt
+```
+
+Then decoded the Base64:
+
+```bash
+base64 -d blob.txt > payload.bin
+```
+
+Checking the resulting file:
+
+```bash
+ls -lh payload.bin
+file payload.bin
+```
+
+The decoded payload was approximately 1658 bytes of binary data.
+
+It did not immediately have a recognizable file header.
+
+---
+
+# 🗜️ Step 4 — Decompress the Payload
+
+The binary wasn't a normal ZIP, GZIP, or other standard compressed file.
+
+The important clue was that it was compressed using **raw DEFLATE**, meaning there was no normal zlib header.
+
+I used Python:
+
+```python
+import zlib
+
+with open("payload.bin", "rb") as f:
+    data = f.read()
+
+payload = zlib.decompress(data, -15)
+
+with open("payload.exe", "wb") as f:
+    f.write(payload)
+
+print(f"Decoded {len(data)} bytes -> {len(payload)} bytes")
+```
+
+Running:
+
+```bash
+python3 decompress.py
+```
+
+gave:
+
+```text
+Decoded 1658 bytes -> 4096 bytes
+```
+
+I then identified the output:
+
+```bash
+file payload.exe
+```
+
+Result:
+
+```text
+PE32 executable for MS Windows 4.00 (GUI), Intel i386 Mono/.Net assembly
+```
+
+Checking the first bytes:
+
+```bash
+xxd -l 16 payload.exe
+```
+
+gave:
+
+```text
+00000000: 4d5a 9000 0300 0000 0400 0000 ffff 0000
+```
+
+The `4d 5a` bytes correspond to the `MZ` executable signature.
+
+At this point, the embedded payload had successfully been recovered.
+
+---
+
+# 🧬 Step 5 — Reverse Engineer the .NET Payload
+
+The payload was a .NET executable, so I opened it in a .NET decompiler such as ILSpy.
+
+The relevant class was:
+
+```text
+AfterHours.Program
+```
+
+and the important method was:
+
+```text
+Main()
+```
+
+The decompiled code showed that the program checks the machine name:
+
+```csharp
+if (string.Equals(
+    Environment.MachineName,
+    "bytelotusdc",
+    StringComparison.OrdinalIgnoreCase))
+```
+
+This means the payload only executes its malicious behavior on the intended machine.
+
+The next important section executes:
+
+```text
+cmd.exe
+```
+
+with:
+
+```text
+net user patch VEhNe1A0dGNoX29wM25lZF90aDNfQmFjS2QwMHJ9 /add
+```
+
+The process is configured to run silently:
+
+```text
+WindowStyle = Hidden
+CreateNoWindow = true
+```
+
+So the payload creates a local account named:
+
+```text
+patch
+```
+
+using the Base64-looking value as the password.
+
+---
+
+# 🚪 Why This Persistence Was Missed
+
+This explains the clue from the challenge.
+
+There was no obvious persistence through:
+
+```text
+Startup
+Scheduled Tasks
+Registry Run Keys
+```
+
+Instead, the malicious configuration was stored inside the **WMI repository**, specifically in the custom data embedded within `OBJECTS.DATA`.
+
+The payload then performed its action when executed on the expected machine.
+
+This is why normal autorun/persistence enumeration would miss it.
+
+---
+
+# 🔓 Step 6 — Decode the Final Payload
+
+The value used in the `net user` command was:
+
+```text
+VEhNe1A0dGNoX29wM25lZF90aDNfQmFjS2QwMHJ9
+```
+
+I decoded it with:
+
+```bash
+echo 'VEhNe1A0dGNoX29wM25lZF90aDNfQmFjS2QwMHJ9' | base64 -d
+```
+
+The result was:
+
+```text
+THM{P4tch_op3ned_th3_BacKd00r}
+```
+
+---
+
+# 🚩 Flag
+
+```text
+THM{}
+```
+
+---
+
+# 🧠 Key Takeaways
+
+### 1. Don't only check common persistence locations
+
+Startup folders, Scheduled Tasks and Registry Run keys are useful, but they aren't the entire persistence landscape.
+
+### 2. WMI repositories can contain valuable forensic evidence
+
+The files:
+
+```text
+INDEX.BTR
+MAPPING1.MAP
+MAPPING2.MAP
+MAPPING3.MAP
+OBJECTS.DATA
+```
+
+are strong indicators that you're dealing with a WMI repository.
+
+### 3. Look for anomalies
+
+The long Base64 value stood out because it was unusually large compared with the surrounding configuration data.
+
+### 4. Follow the encoding layers
+
+The payload required multiple steps:
+
+```text
+WMI OBJECTS.DATA
+       ↓
+Base64
+       ↓
+Raw DEFLATE
+       ↓
+.NET PE executable
+       ↓
+Reverse engineering
+       ↓
+Base64
+       ↓
+Flag
+```
+
+### 5. Static analysis is safer
+
+There was no need to execute the recovered executable. Decompiling it was enough to understand its behavior and recover the flag.
