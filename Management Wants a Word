@@ -1,0 +1,224 @@
+# 🏨 The Byte Lotus Hotel — TryHackMe
+
+## 🛎️ Challenge Overview
+A guest named Vera left her laptop behind after an early checkout. IT performed a full Windows triage before wiping the machine.
+The goal was to investigate the artifacts, recover a password Vera left behind, access her hidden data, and find the flag.
+---
+
+## 🔎 1. Chrome Saved Credentials
+The first clue said:
+> "a browser will remember things for you that you never told anyone else"
+I started by investigating Chrome's `Login Data`.
+
+```bash
+sqlite3 /tmp/login.db
+
+Then:
+
+SELECT origin_url, username_value, hex(password_value)
+FROM logins;
+
+This revealed:
+
+URL:      http://bytelotus.thm:8080/
+Username: VeraSecretVault
+Password: v10C88A72A64F35F63E883EA0A7F64A6870E46B0BBB469A756EDA88B7E324C3E1C51015AA6FD8D65AC48961E1EA324CE1707807FEB3D7
+
+The password was protected using Chrome's v10 encryption format.
+
+🔐 2. Chrome DPAPI Key
+
+Chrome's Local State contained an encrypted key:
+
+grep -o '"encrypted_key":"[^"]*"' "Local State"
+
+The key started with:
+
+DPAPI
+
+This indicated that Windows DPAPI was protecting Chrome's encryption key.
+
+The relevant DPAPI masterkey was:
+
+c90719ef-5b98-474e-b934-136d606a702a
+🪟 3. Recovering Vera's Windows Password
+
+The triage contained the Windows SAM and SYSTEM hives.
+
+I used Impacket:
+
+impacket-secretsdump \
+  -sam "./KAPE/C/Windows/System32/config/SAM" \
+  -system "./KAPE/C/Windows/System32/config/SYSTEM" \
+  LOCAL
+
+Vera's NTLM hash was:
+
+1241186a4aac4f34f4bf7ace71b396a8
+
+I cracked it with Hashcat:
+
+echo '1241186a4aac4f34f4bf7ace71b396a8' > /tmp/vera.hash
+
+hashcat -m 1000 /tmp/vera.hash /usr/share/wordlists/rockyou.txt
+
+The password was:
+
+minivera
+🔓 4. Decrypting the DPAPI Masterkey
+
+Using Vera's password:
+
+impacket-dpapi masterkey \
+  -file "$MASTERKEY" \
+  -sid "S-1-5-21-2529683458-431225740-1723070931-1000" \
+  -password 'minivera'
+
+This gave the decrypted DPAPI masterkey:
+
+5e5715ec9b6df5a86e97902692a66d28e691f05d5bc1e04d0159cfe960e94c978c07e5004a0179d3a96df2468885a28175b0b02cc064445f116a752d2b3e9d40
+🔑 5. Decrypting Chrome's Encryption Key
+
+I extracted Chrome's DPAPI blob from Local State and decrypted it:
+
+impacket-dpapi unprotect \
+  -file /tmp/chrome_dpapi.bin \
+  -key "0x$DPAPI_KEY"
+
+The decrypted Chrome AES key was:
+
+206a39a0971327ea9487e4aea9844f5d3670162456982276939a712646da0b02
+🔐 6. Decrypting the Saved Chrome Password
+
+The saved credential used Chrome's v10 AES-GCM format.
+
+Using the recovered AES key, I decrypted the credential:
+
+Wh4t1sV3raD0inG0nTh1sH0st
+
+This was the password for Vera's hidden vault.
+
+🐚 7. VeraCrypt Container
+
+The challenge contained:
+
+Users/vera/Documents/backup
+
+The file was 100 MiB and appeared as:
+
+backup: data
+
+The challenge also mentioned:
+
+1.26.29
+
+which pointed toward VeraCrypt.
+
+After installing VeraCrypt 1.26.29, I mounted the container:
+
+sudo veracrypt --text --mount \
+"$BASE/Documents/backup" \
+/mnt/vera
+
+Using:
+
+Wh4t1sV3raD0inG0nTh1sH0st
+
+the container successfully mounted.
+
+📂 8. Investigating the Container
+
+The mounted volume contained:
+
+/mnt/vera/
+├── $RECYCLE.BIN/
+├── secret_financial_documents/
+│   ├── important_invoice_byte_lotus.pdf
+│   └── transactions_q3.csv
+└── System Volume Information/
+
+The CSV contained financial transactions, including:
+
+Internal Adjustment,Image asset correction
+
+The PDF was interesting because:
+
+pdftotext important_invoice_byte_lotus.pdf -
+
+returned nothing.
+
+I checked the PDF:
+
+pdfinfo important_invoice_byte_lotus.pdf
+
+and:
+
+pdfimages -list important_invoice_byte_lotus.pdf
+
+The PDF contained a large embedded image.
+
+🖼️ 9. Extracting the Invoice Image
+
+I extracted the embedded image:
+
+mkdir -p /tmp/invoice_img
+
+pdfimages -all \
+/mnt/vera/secret_financial_documents/important_invoice_byte_lotus.pdf \
+/tmp/invoice_img/invoice
+
+This produced:
+
+invoice-000.png
+invoice-001.ccitt
+invoice-001.params
+
+The PNG contained the final flag.
+
+🏁 Flag
+THM[1t_w4s_V3r4_A11_A10ng?!]
+🧩 Full Investigation Chain
+Chrome Login Data
+        ↓
+Encrypted Chrome credential
+        ↓
+Windows DPAPI
+        ↓
+SAM + SYSTEM
+        ↓
+NTLM hash
+        ↓
+minivera
+        ↓
+DPAPI Masterkey
+        ↓
+Chrome AES key
+        ↓
+Wh4t1sV3raD0inG0nTh1sH0st
+        ↓
+VeraCrypt container
+        ↓
+Financial documents
+        ↓
+Image-based PDF
+        ↓
+🏁 THM[]
+🧠 Key Takeaways
+Chrome stores saved credentials in an encrypted SQLite database.
+Windows DPAPI protects Chrome's encryption key.
+Offline SAM and SYSTEM hives can be used to recover local account hashes.
+Chrome's v10 credentials can be decrypted once the Chrome AES key is recovered.
+VeraCrypt containers can hide additional forensic artifacts.
+PDFs aren't always text-based; pdfimages can reveal embedded image content.
+🛠️ Tools Used
+SQLite
+Impacket
+Hashcat
+Windows DPAPI
+VeraCrypt
+pdfinfo
+pdftotext
+pdfimages
+Kali Linux
+
+Challenge completed 🏨🔐
