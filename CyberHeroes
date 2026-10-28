@@ -1,0 +1,112 @@
+# CyberHeroes — TryHackMe Walkthrough
+
+## 📝 Introduction
+
+In this challenge, the goal was simple: find a way to log in to the CyberHeroes website and retrieve the flag.
+
+At first, I explored the homepage and checked for hidden directories. The real clue turned out to be in the login page's source code.
+
+## 🔍 Step 1: Directory Enumeration
+
+I started with Gobuster to discover accessible files and directories on the target.
+
+```bash
+gobuster dir -u http://10.49.135.119 -w /usr/share/wordlists/dirb/common.txt
+```
+
+The scan revealed some interesting paths, including:
+
+- `/index.html`
+- `/assets/`
+
+Some other paths returned `403 Forbidden`, meaning access was restricted.
+
+The homepage also linked to `login.html`, so I decided to inspect that page directly.
+
+## 🔑 Step 2: Inspecting the Login Page
+
+I retrieved the login page source using `curl`.
+
+```bash
+curl -s http://10.49.135.119/login.html
+```
+
+While reading the HTML, I found a JavaScript function called `authenticate()`.
+
+This function checked the username and password directly in the browser. That was the important clue because the authentication logic and credentials were exposed in the page source.
+
+The relevant code was:
+
+```javascript
+const RevereString = str => [...str].reverse().join('');
+
+if (a.value == "h3ck3rBoi" &
+    b.value == RevereString("54321@terceSrepuS")) {
+    // Flag retrieval logic
+}
+```
+
+The username was visible, but the password was reversed.
+
+## 🧩 Step 3: Recovering the Password
+
+Instead of guessing the password, I used the Linux `rev` command to reverse the string.
+
+```bash
+echo '54321@terceSrepuS' | rev
+```
+
+The output was:
+
+```text
+SuperSecret@12345
+```
+
+Now I had the credentials:
+
+- **Username:** `h3ck3rBoi`
+- **Password:** `SuperSecret@12345`
+
+## 🚪 Step 4: Understanding the Flag Retrieval
+
+I then examined how the page handled a successful login.
+
+The JavaScript made an HTTP GET request to a filename constructed using a long, unusual path prefix, the username, and the password.
+
+```javascript
+xhttp.open(
+    "GET",
+    "RandomLo0o0o0o0o0o0o0o0o0o0o0o0gpath12345_Flag_"
+        + a.value + "_" + b.value + ".txt",
+    true
+);
+```
+
+This revealed the hidden resource's naming pattern.
+
+After entering the recovered credentials on the login page, the website requested the corresponding text file and displayed its contents.
+
+## 🏁 Step 5: Capture the Flag
+
+I entered the credentials into the login form and clicked **Login**.
+
+The authentication check passed, the hidden file was requested, and the flag appeared on the page.
+
+**Flag:** `YOUR_FLAG_HERE`
+
+Replace the placeholder above with the actual flag you captured.
+
+## 💡 What I Learned
+
+This challenge was a good reminder that frontend code should never be trusted to enforce authentication.
+
+The main lessons were:
+
+- Use directory enumeration to discover interesting paths.
+- Inspect HTML and JavaScript when investigating a login page.
+- Look for hardcoded credentials and client-side authentication checks.
+- Understand how JavaScript constructs HTTP requests.
+- Never rely on client-side checks to protect sensitive resources.
+
+In a real application, authentication must be enforced on the server, credentials must not be exposed in frontend code, and sensitive files must not be accessible simply by guessing their URLs.
+
