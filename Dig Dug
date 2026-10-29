@@ -1,0 +1,34 @@
+TryHackMe — Dig Dug
+
+Overview
+Room: Dig Dug
+Category: DNS Enumeration
+Difficulty: Beginner
+Tools Used: dig
+
+Objective
+The goal of this challenge was to investigate a DNS server and retrieve a flag from the domain givemetheflag.com.
+The challenge hinted that the server only responded to a particular type of DNS request, so I needed to test different DNS record types to discover the correct one.
+
+Step 1: Enumerating DNS Records
+
+I started by querying the target DNS server for the A record of givemetheflag.com.
+dig @10.48.176.22 givemetheflag.com 
+Understanding the command
+dig — a DNS lookup utility.
+@10.48.176.22 — specifies the DNS server to query.
+givemetheflag.com — the domain name being queried.
+A — requests the IPv4 address associated with the domain.
+
+Step 2: Analyze the Response
+
+The query returned a response from the DNS server containing the information needed to complete the challenge.
+This showed that requesting the correct DNS record type was the key to solving the room.
+What I Learned
+How to query a specific DNS server using dig.
+What an A record does in DNS.
+How to specify DNS record types during enumeration.
+Why testing the DNS server directly can reveal information that a normal browser visit won't show.
+
+
+dig @10.48.176.22 givemetheflag.com A  
