@@ -1,0 +1,20 @@
+Which attacker technique reuses the same leaked password across multiple services?
+Credential Stuffing
+
+What is the name of the error users make when they create passwords such as: qwerty, tyuiop?
+Keyboard walk pattern
+
+What is the most important best practice you should use in a password?
+Length
+
+What is the name of the password you can't forget when you are using a password manager?
+master password
+
+What is the flag for The Break-In challenge?
+THM{Ch3ckl1st_B34ts_H4ck3rs}
+
+What is the flag for The Stalker's Notebook challenge?
+THM{Y0ur_P0st5_4r3_Clu35}
+
+What is the flag for The Spare Key challenge?
+THM{MFA_St0ps_Br34ch3s}
