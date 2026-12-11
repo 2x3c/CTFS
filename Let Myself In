@@ -1,0 +1,33 @@
+SELECT * FROM users WHERE username = '' AND password = '';
+Default or weak credentials: leftover accounts like admin / admin that nobody ever got around to changing.
+Logic flaws: browsing straight to a page that forgets to check whether you logged in, or tampering with a value like isAdmin=false on its way to the server.
+Session and token tricks: guessing, replaying, or forging the cookie or token the app uses to remember who you are.
+SQL injection: feeding the login form input that rewrites the database query behind it, so the query approves you anyway. This is our focus today.
+' OR 1=1 --
+
+Piece by piece, here's what we've done:
+username = '': the opening ' we typed closes off the username early, leaving it empty.
+OR 1=1: the important bit. 1=1 is always true (a tautology), and joining it with OR makes the whole condition true regardless of the username or password.
+-- ' AND password = '': the -- starts a SQL comment, so the database throws away everything after it, the password check included.
+ 
+
+❌ Vulnerable
+query = "SELECT * FROM users WHERE username = '" + username + "' AND password = '" + password + "'"
+cursor.execute(query)
+✅ Secure
+query = "SELECT * FROM users WHERE username = %s AND password = %s"
+cursor.execute(query, (username, password))
+
+
+What type of vulnerability allows an attacker to manipulate SQL queries through user input?
+SQL Injection
+
+What is the flag displayed on the admin dashboard after successfully bypassing the login?
+THM{SN34K3D_P45T_TH3_FR0NT_D00R}
+
+What type of SQL query defence treats user input as data rather than executable code?
+Parameterised Queries
+
+In SQL, what is the name for the -- sequence that tells the database to ignore the rest of a line?
+comment
+
