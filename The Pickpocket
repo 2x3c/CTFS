@@ -1,0 +1,44 @@
+Type                            	In plain English	                                                          Everyday analogy
+Virus	                    Hides inside a file or program and spreads when you run it	          A cold that spreads when people share things
+Worm	                    Spreads by itself across a network, no clicking needed               	A weed that spreads on its own
+Trojan	                  Pretends to be something safe so you'll open it	                      A gift box with something nasty inside
+Ransomware	              Locks your files and demands payment to unlock them	                  A burglar who changes your locks and charges you for the key
+Spyware / info stealer	  Quietly watches and steals your data	                                A pickpocket going through your pockets unnoticed
+Adware	                  Buries you in ads and tracks what you do                              Junk mail that never stops
+
+What two words is "malware" short for?
+malicious software
+
+Which type of malware pretends to be something safe so that you'll open it?
+trojan
+
+Which type of malware quietly watches and steals your data? (One word)
+spyware
+
+"Free" versions of software that normally costs money. A cracked game, a "free" copy of an expensive program, an activation tool that "unlocks" paid features. These are among the most common ways info stealers spread.
+Fake downloads. A site that looks like the real thing and offers you the installer you were searching for, except the installer has a passenger.
+Ads and search results that aren't what they claim. Attackers pay to show fake download links right at the top of search results.
+Email attachments and links. The old classic: an attachment that "needs" you to open it.
+
+According to this task, what should you use instead of your browser to store your passwords? (Two words)
+Password Manager
+
+What is the name of the security habit, often called "two-step verification," that requires a second thing besides your password to log in? (Two words, or its three-letter abbreviation)
+Multi-Factor Authentication
+
+The info stealer can read your scrambled browser passwords because the key that unlocks them is kept on the same [ ? ] as the passwords. (One word)
+Computer
+
+Is a cracked copy of expensive software a safe way to save money? (Yea/Nay)
+nay
+
+What is the flag hidden among the stolen logins?
+THM{y0ur_br0ws3r_sp1lls_secr3ts}
+
+When you pointed the tool at the password manager vault, what did it manage to steal? (One word)
+nothing
+
+I understand what an info stealer is, and I know the habits that stop it!
+No answer needed
+
+
