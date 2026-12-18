@@ -1,0 +1,48 @@
+Protocol	What it is used for
+HTTP	Loading web pages and talking to web-based control panels
+DNS	Turning a name like vaulthaxors.thm into an IP address, the network's phone book
+TCP	The underlying connection that carries HTTP (and much else) reliably from one end to the other
+
+What do we call a single "envelope" of data sent across a network?
+packet
+
+What piece of information acts like the "from" and "to" address on that envelope?
+IP address
+
+What is the name for a saved recording of network traffic? (Four-letter term)
+PCAP
+
+Column	What it tells us
+No.	The packet's position in the capture
+Time	When it was captured, relative to the start
+Source	The IP address that sent the packet
+Destination	The IP address the packet was sent to
+Protocol	What language the packet is speaking, for example HTTP or DNS
+Info	A short, human-readable summary of what the packet is doing
+
+
+Which display filter shows only web (website) traffic?
+http
+
+In the packet list, which column tells us which computer a packet was sent to?
+Destination
+
+Using Follow HTTP Stream on the training file, what single word appears in the page title?
+welcome
+
+The staff login page rejects one request and accepts the next. What credentials does the accepted request use to log in?
+townhall:gingerbread
+
+What User-Agent is the attacker using on their requests?
+GET-Bandits/1.0
+
+What page did the attacker request to cut the power?
+/admin/blackout
+
+What credentials did the attacker use to log into the Wareville Power Grid admin page?
+gridops:black0ut
+
+Following the streams, what flag did you find?
+THM{gr1d_g03s_d4rk_1n_w4r3v1ll3}
+
+
