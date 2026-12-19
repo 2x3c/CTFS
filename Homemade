@@ -1,0 +1,45 @@
+What is the name of the project that catalogs known Windows LOLBins and their documented abuse techniques?
+LOLBAS
+
+This is a classic PowerShell download. In plain terms, the code reaches out to the internet, grabs a code file, and runs it immediately. It hands that script to a command called Invoke-Expression (or IEX for short), which runs everything straight from the computer's memory.
+
+explorer.exe spawning powershell.exe	Common, legitimate-looking process relationship. But, in this case, it means a copy-pasted PowerShell command in the Win + R window.
+  -EncodedCommand/ -enc/-ec	Obfuscates commands from log review and simple string-matching detections.
+-w hidden, -nop	Attacker hiding the window, keeping it silent and not letting the user see what is being executed in the background.
+IEX (...).DownloadString(...)	Fileless download-and-execute. The code never lands on disk.
+
+hich process is the parent of powershell.exe in the Sysmon log?
+explorer.exe
+
+After decoding the Base64 command, what URL does the script attempt to download from?
+http://179.197.236.7/update.ps1
+
+Which PowerShell command did the attacker use to run the downloaded script directly in memory?
+IEX
+
+bitsadmin.exe: a tool for managing background file transfers (like Windows updates), which can be told to download a file from a web address.
+curl.exe: a legitimate download tool built into Windows, commonly used to grab files from websites.
+mshta.exe: designed to run HTML application files, but it can fetch and execute content straight from a URL.
+
+he update.ps1 code the attackers used has only one job: to fetch the real second stage of the attack. To do this, it uses another LOLBin called certutil.exe. This is a normal Windows tool meant for working with certificates, but it also happens to be able to download files using a parameter called -urlcache. Attackers love tricks like this because the tool is already on the system and looks harmless, so it rarely raises alarms.
+
+But certutil.exe is just one way to download files with a LOLBin. There are several other legitimate Windows tools that can do the same thing, such as:
+bitsadmin.exe: a tool for managing background file transfers (like Windows updates), which can be told to download a file from a web address.
+curl.exe: a legitimate download tool built into Windows, commonly used to grab files from websites.
+mshta.exe: designed to run HTML application files, but it can fetch and execute content straight from a URL.
+
+What certutil flag combination is being abused here to download a file instead of caching a certificate?
+-urlcache -split -f
+
+Where is the file written to disk as a result of the command?
+C:\Windows\stage2.exe
+
+What native Windows utility is used to establish persistence in this stage?
+schtasks.exe
+
+What user context does the scheduled task run as?
+system
+
+For more information on living off the land attacks, be sure to check out the Living Off the Land and Living Off the Land Attack rooms.
+No answer needed
+
