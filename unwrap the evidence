@@ -1,0 +1,64 @@
+Identifying the File
+file suspect_file
+ data
+
+Inspecting the Raw Bytes
+xxd suspect_file | head -2
+00000000: 0050 4446 2d31 2e37 0a25 c3a4 c3bc c3b6  .PDF-1.7.%......
+00000010: c39f 0a32 2030 206f 626a 0a3c 3c2f 4c65  ...2 0 obj.<</Le
+
+Opening the Hex Editor
+hexedit suspect_file
+
+Confirming the Repair
+user@tryhackme:~$ file suspect_file
+suspect_file: PDF document, version 1.7
+
+When you first run the file command on the evidence (before repairing it), what does the system report the file type as?
+data
+
+What type of file is the evidence? 
+JPEG
+
+What is the full magic byte signature (in hex) you restored to revive the evidence file?
+FF D8 FF
+
+What did the bandits name this operation?
+OPERATION-BLACKOUT
+
+Reading All Metadata From an Example Photo
+exiftool seized_photo.jpg
+
+Filtering For What Matters
+ exiftool -DateTimeOriginal -GPSPosition seized_photo.jpg
+
+Getting Map-Ready Decimal Coordinates
+exiftool -c "%.6f" -GPSPosition seized_photo.jpg
+
+What is the original date and time the grid_dump photo was taken? (Format: YYYY:MM:DD HH:MM:SS)
+2026:12:15 03:47:22
+
+Paste the GPS coordinates into a mapping service. Which city do they point to?
+london
+
+Reading the Readable Text in a File
+strings 
+
+Scanning for Hidden Files
+binwalk 
+
+Extracting the Hidden Archive
+unzip
+
+What password did you find hidden inside the file?
+bl4ck0ut
+
+According to the binwalk output, what type of file is hidden inside the image?
+ZIP
+
+According to the recovered note, what is the IP address of the GET Bandits' control server?
+10.10.13.37
+
+According to the note, what must be disabled to restore the power?
+grid lockout
+
