@@ -1,0 +1,62 @@
+// The goal states what the owner wants tested.
+// The scope states which systems and actions are allowed, and which are forbidden.
+// The stop condition states when the tester must stop, even when they could keep going.
+
+Which system is in scope for this assessment?
+GRID-TRAIN-01
+
+Which part of the assessment brief tells the tester when to stop?
+stop condition
+
+Halfway through the test, Echo spots a likely way into WAREVILLE-GRID-PROD. Does the brief permit testing it? (yes/no)
+No
+
+// Confirm permission. Establish who authorised the work, which systems are in scope and which actions are forbidden. Where permission is missing or unclear, do not begin.
+// Define the goal. Turn the brief into one precise question. Here that question is whether the approved account can interrupt the training controller.
+// Gather information. Carry out reconnaissance by reviewing what the assessment supplied before testing anything.
+// Build and test a path. Choose the smallest safe action that answers the current question, then read the evidence before deciding what follows.
+// Prove impact safely. Demonstrate the risk using the least harmful and most reversible action the brief allows.
+// Restore, stop and report. Return the system to its original state, stop once the agreed proof exists, and tell the owner what the evidence supports.
+
+Which step of the method turns the brief into one precise question?
+define the goal
+
+What should decide the tester's next question?
+evidence
+
+Which step of the method is reconnaissance?
+gather information
+
+What do we call gathering information before active testing?
+reconnaissance
+
+Which approved account reaches the training controller?
+test-grid-operator
+
+Which destination receives the three harmless test signals?
+10.10.24.19
+
+Reversible. The tester can return the system to the state it was in before, using an action they control.
+Proportionate. The effect is no larger than the evidence requires, and it lasts no longer than the brief permits.
+
+What was paused to prove the risk?
+heartbeat
+
+What must the tester do immediately after the interruption is recorded?
+restore the heartbeat
+
+Once the heartbeat is restored and the proof is recorded, the test must end. In The Signed Brief in Task 1, what two-word term names the rule that tells you when to stop testing?
+stop condition
+
+Which part of a finding records what was directly observed?
+evidence
+
+Which part of a finding records what the assessment did not test or prove?
+Limitation
+
+Under which scope label does Techo's production-grid card appear?
+out of scope
+
+Finish the operation on the Operation Board. What is the flag revealed on the operation-closed screen?
+THM{SC0PE_1S_THE_L1NE}
+
