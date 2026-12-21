@@ -1,0 +1,44 @@
+The default scan doesn't touch them. To cover every possible TCP port, add -p-:
+
+sudo nmap -sUVC -p 40311 10.49.185.115
+U: puts nmap into UDP mode.
+V: starts service versioning.
+C: runs default scripts to aid in fingerprinting the service.
+
+Run a targeted version scan on port 8080:
+nmap -sV -p 8080 10.49.185.115
+
+Banner Grabbing Port 3000 with Netcat
+nc 10.49.185.115 3000
+
+Port Knocking to Open Port 1225
+nmap -Pn -n -p 24 10.49.185.115 && nmap -Pn -n -p 12 10.49.185.115 && nmap -Pn -n -p 2026 10.49.185.115
+The && operator runs each command strictly in order — that matters, because the knock daemon expects the ports to arrive in the right sequence. If they arrive out of order, the knock fails and port 1225 stays shut.
+The -Pn and -n flags matter more than they look. -Pn skips host discovery and -n skips DNS resolution, so each scan completes almost instantly rather than pausing on a slow lookup. The knock daemon expects the full sequence within a tight window. If your scans are slow, the sequence can time out before the last knock lands and the whole thing fails.
+
+After a successful knock, port 1225/tcp opens for your IP. Verify it:
+
+You should see 1225/tcp open. Now connect with netcat:
+
+
+How many TCP ports were open on the initial nmap scan?
+4
+
+What version string does the service on port 8080 report?
+1.6.1
+
+What flag does the Techo-relay service on port 3000 reveal in its banner
+THM{b4nd1t_c0mms_l3ak3d}
+
+What is the port-knock sequence broadcast by the Techo-relay on UDP 40311?
+24,12,2026
+
+Which TCP port opens after a successful knock?
+1225
+
+What is the final flag from the uncovered service?
+THM{f0und_th3_w4y_1n}
+
+If you enjoyed this room, please check our Nmap room to learn more.
+No answer needed
+
