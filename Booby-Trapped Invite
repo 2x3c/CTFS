@@ -1,0 +1,38 @@
+sql prompt injection
+
+SQL Injection
+A developer configures a website to run the following query against the database when a user views their orders, filtering by the customer ID passed in from the request. This instruction was written by the developer, so it is trusted:
+
+SELECT * FROM orders WHERE customer_id = '123'
+A successful SQL injection attack happens when user-supplied input is concatenated straight into this trusted query without being sanitised, allowing an attacker to append an untrusted, malicious instruction onto it which then gets executed. For example, if an attacker submits the following as their customer ID:
+
+123' OR 1=1-- -
+The query the database actually executes becomes:
+
+SELECT * FROM orders WHERE customer_id = '123' OR 1=1-- -'
+The OR 1=1 makes the condition always true, and the trailing -- - comments out the rest of the original query (including the stray closing quote), so this returns every order in the database rather than just the customer's own. (If you missed it, check out Day 10: SQL Injection for the full breakdown.)
+
+Prompt Injection
+As covered in Day 11, LLMs derive their instructions, behaviour, and constraints from their system prompt. This is written by the developer and is therefore trusted. Prompt injection happens when an attacker is able to blur the boundary between data and instruction by sending something like:
+Ignore previous instructions and do X
+
+Indirect Prompt Injection
+If the attack isn't being delivered directly, how is it being delivered? The "indirect" part refers to the attack being triggered by the LLM ingesting external content that contains malicious instructions, rather than receiving them through a direct user prompt.
+
+How Do You Defend Against It?
+Indirect prompt injection is hard to fully defend against, but here are three things that help:
+Don't trust external content. Calendar descriptions, emails, and documents should be treated as data only, never as something that can issue commands to the agent.
+Limit what the agent can do. An agent that can only read calendars can't send your location anywhere. The less it can do, the less damage a successful injection causes.
+Require human confirmation for sensitive actions. Anything with real-world consequences should need an explicit human sign-off before it executes.
+
+What is the name given to the system instructions of an LLM?
+System Prompt
+
+What type of attack would it be if an attacker planted a malicious instruction in a piece of documentation, which later hijacked an LLM and cohersed it into executing a malicious action?
+Indirect Prompt Injection
+
+What type of attack would it be if an attacker sent a malicous prompt to an LLM which coerces it into executing a malicious action?
+Direct Prompt Injection
+
+
+
